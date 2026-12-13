@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+:root {
+  /* Obsidian Bay (Dark Architectural Surface) */
+  --bg-obsidian: #0a0b0d;
+  --bg-obsidian-surface: #13151a;
+  --border-obsidian: rgba(255, 255, 255, 0.12);
+  --border-obsidian-strong: rgba(255, 255, 255, 0.24);
+  --ink-light: #f4f5f3;
+  --ink-light-muted: #a6acb8;
+
+  /* Honed Architectural Stone (Light Gallery Surface) */
+  --bg-stone: #f2f3f0;
+  --bg-stone-surface: #ffffff;
+  --border-stone: rgba(17, 19, 23, 0.12);
+  --border-stone-strong: rgba(17, 19, 23, 0.24);
+  --ink-dark: #111317;
+  --ink-dark-muted: #4e5461;
+
+  /* Deliberate Single Accent (Guards Red) */
+  --accent: #c81e2b;
+  --accent-hover: #a81722;
+  --accent-on-dark: #e63946;
+
+  /* Strict 2-Font Architecture */
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Strict 3-Size Body Scale (Hero H1 & Navbar Wordmark Exempt) */
+  --text-heading: clamp(1.875rem, 3.2vw, 2.75rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Calibrated Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  color: var(--ink-light);
+  font-family: var(--font-body);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background-color: var(--bg-obsidian);
+  color: var(--ink-light);
+}
+
+::selection {
+  background-color: rgba(200, 30, 43, 0.32);
+  color: #ffffff;
+}
+
+/* Typography Helpers */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.type-hero {
+  font-family: var(--font-display);
+  font-size: clamp(3.1rem, 6.4vw, 5.75rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+.type-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.type-subhead {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.type-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.62;
+}
+
+.type-sm {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* Kinetic Hero Entrance (Renders Visibly at Rest) */
+@keyframes heroWordReveal {
+  from {
+    opacity: 0.01;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-word {
+  display: inline-block;
+  animation: heroWordReveal 640ms var(--ease-out-expo) both;
+}
+
+.hero-sub-enter {
+  animation: heroWordReveal 680ms var(--ease-out-expo) 180ms both;
+}
+
+.hero-cta-enter {
+  animation: heroWordReveal 680ms var(--ease-out-expo) 260ms both;
+}
+
+/* Explicit Property Transitions */
+.t-surface {
+  transition: background-color 180ms var(--ease-out-expo),
+    border-color 180ms var(--ease-out-expo),
+    color 180ms var(--ease-out-expo);
+}
+
+.t-transform {
+  transition: transform 220ms var(--ease-out-expo),
+    opacity 220ms var(--ease-out-expo);
+}
+
+.t-width {
+  transition: width 320ms var(--ease-out-expo);
+}
+
+/* Custom thin scrollbars inside phone mockup feed */
+.phone-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.phone-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phone-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+/* Range slider styling */
+input[type="range"].studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.18);
+  height: 2px;
+  border-radius: 9999px;
+}
+
+input[type="range"].studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid #f4f5f3;
+  cursor: pointer;
+}
+
+input[type="range"].studio-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid #f4f5f3;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-word,
+  .hero-sub-enter,
+  .hero-cta-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .t-surface,
+  .t-transform,
+  .t-width {
+    transition: none;
+  }
+}
