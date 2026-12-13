@@ -1,8 +1,0 @@
-{
-  "name": "Rogue Valley Apex Auto & Ceramic Studio",
-  "description": "Interactive 2-in-1 Tier 1 & Tier 2 sales demo by KCG Consulting for Rogue Valley Apex Auto & Ceramic Studio in Medford, OR — featuring a 3D ceramic showcase, paint gloss slider, and live 60-Second Missed-Call Lead Engine.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}
