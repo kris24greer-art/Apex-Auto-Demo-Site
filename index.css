@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Brightened Titanium Carbon & Subtle GT3 Crimson Tokens */
+    --carbon: #101319;
+    --titanium-surface: #181d26;
+    --platinum: #dce2ec;
+    --gallery-white: #f8f9fb;
+    --gt3-crimson: #d42230;
+    --gt3-crimson-hover: #e53240;
+    --gt3-crimson-text: #ff5c69;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Machined Titanium Carbon glass cards with crisp brushed-silver hairline borders */
+.titanium-glass {
+  background: linear-gradient(160deg, rgba(31, 36, 47, 0.92) 0%, rgba(20, 24, 33, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 24px 54px -26px rgba(0, 0, 0, 0.72);
+}
+
+.titanium-glass-featured {
+  background: linear-gradient(160deg, rgba(36, 42, 54, 0.95) 0%, rgba(21, 26, 35, 0.98) 100%);
+  border: 1px solid rgba(226, 232, 240, 0.26);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
+    0 28px 60px -26px rgba(0, 0, 0, 0.78);
+}
+
+/* Architectural overhead studio light-bar edge */
+.studio-lightbar {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(226, 232, 240, 0.22) 18%,
+    rgba(255, 255, 255, 0.58) 50%,
+    rgba(226, 232, 240, 0.22) 82%,
+    transparent 100%
+  );
+}
+
+/* Preserve 3D planes for architectural depth cards */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Sleek carbon scrollbar */
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: #07080a;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: #252830;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
