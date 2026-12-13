@@ -34,12 +34,36 @@ interface ChatMessage {
 
 const DEFAULT_AGENT_ENDPOINT = 'https://kcg-agent.kris24greer.workers.dev';
 
+const APEX_KNOWLEDGE_BASE = `
+Studio: ${STUDIO_INFO.name} (${STUDIO_INFO.address}, ${STUDIO_INFO.city}, OR)
+Hours: ${STUDIO_INFO.hours} | Phone: ${STUDIO_INFO.phone} | Rating: ${STUDIO_INFO.googleRating} (${STUDIO_INFO.reviewCount} Google reviews)
+Services & Starting Pricing:
+- Full Front Track Pack PPF: from $2,195 (8.5-mil self-healing TPU, bumper, full hood, fenders, mirrors, A-pillars)
+- Full-Body Gloss or Satin Stealth PPF: from $5,950 (complete exterior coverage with wrapped edges)
+- Multi-Stage Paint Correction: from $850 (ultrasonic paint depth mapping + swirl/defect removal)
+- Flagship 9H SiO2 Ceramic Coating: from $1,295 (hydrophobic multi-year gloss & chemical protection)
+- Ceramic Maintenance & Decontamination Detail: from $225
+Notes: Final pricing depends on vehicle size, paint condition, and film finish. Appointments are by reservation in Medford, OR.
+Valid navigation tabs for suggestedAction.tab: #quote, #services, #transformations, #reviews, #demo
+`.trim();
+
 const STARTER_PROMPTS = [
   'PPF & ceramic pricing for a 911 GT3',
   'Before & after paint correction results',
   'Book a quote for my vehicle',
   'How fast is your 60-sec lead response?',
 ];
+
+function mapWorkerTab(rawTab?: string): Tier2Tab | undefined {
+  if (!rawTab) return undefined;
+  const cleaned = rawTab.replace(/^#/, '').trim().toLowerCase();
+  if (cleaned === 'quote' || cleaned === 'consultation' || cleaned === 'contact') return 'quote';
+  if (cleaned === 'services' || cleaned === 'coverage' || cleaned === 'packages') return 'services';
+  if (cleaned === 'transformations' || cleaned === 'gallery' || cleaned === 'before-after') return 'transformations';
+  if (cleaned === 'reviews' || cleaned === 'team' || cleaned === 'craft') return 'reviews';
+  if (cleaned === 'demo' || cleaned === '60-sec') return 'demo';
+  return undefined;
+}
 
 function buildLocalConciergeReply(input: string): Omit<ChatMessage, 'id' | 'role'> {
   const q = input.toLowerCase();
@@ -150,7 +174,8 @@ export function Tier2AiConcierge({
       text: content,
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const nextConversation = [...messages, userMsg];
+    setMessages(nextConversation);
     if (!rawText) setInput('');
     setIsTyping(true);
 
@@ -161,18 +186,25 @@ export function Tier2AiConcierge({
 
     try {
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 4500);
+      const timeout = window.setTimeout(() => controller.abort(), 12000);
 
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          prompt: content,
-          studio: STUDIO_INFO.name,
-          location: STUDIO_INFO.city,
-          activeTab,
-          history: messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
+          messages: nextConversation.slice(-10).map((m) => ({
+            role: m.role,
+            text: m.text,
+          })),
+          siteContext: {
+            businessName: STUDIO_INFO.name,
+            location: `${STUDIO_INFO.city}, OR`,
+            phone: STUDIO_INFO.phone,
+            hours: STUDIO_INFO.hours,
+            activeTab,
+            knowledgeBase: APEX_KNOWLEDGE_BASE,
+          },
         }),
       });
 
@@ -183,21 +215,43 @@ export function Tier2AiConcierge({
           reply?: string;
           message?: string;
           text?: string;
-          suggestedTab?: Tier2Tab;
-          suggestedLabel?: string;
-          prefill?: QuotePrefillPayload;
+          suggestedAction?: { label?: string; tab?: string };
+          prefillData?: {
+            name?: string;
+            phone?: string;
+            email?: string;
+            serviceType?: string;
+            notes?: string;
+          };
         };
+
         const remoteText = data.reply || data.message || data.text;
         if (remoteText && typeof remoteText === 'string') {
+          const mappedTab = mapWorkerTab(data.suggestedAction?.tab) ?? fallback.suggestedTab;
+          const mappedLabel =
+            data.suggestedAction?.label?.trim() || fallback.suggestedLabel;
+
+          const hasRemotePrefill =
+            Boolean(data.prefillData?.serviceType?.trim()) ||
+            Boolean(data.prefillData?.notes?.trim());
+
+          const mergedPrefill: QuotePrefillPayload | undefined = hasRemotePrefill
+            ? {
+                service: data.prefillData?.serviceType?.trim() || fallback.prefill?.service,
+                vehicle: fallback.prefill?.vehicle,
+                notes: data.prefillData?.notes?.trim() || fallback.prefill?.notes || content,
+              }
+            : fallback.prefill;
+
           setMessages((prev) => [
             ...prev,
             {
               id: `a-${Date.now()}`,
               role: 'assistant',
               text: remoteText,
-              suggestedTab: data.suggestedTab ?? fallback.suggestedTab,
-              suggestedLabel: data.suggestedLabel ?? fallback.suggestedLabel,
-              prefill: data.prefill ?? fallback.prefill,
+              suggestedTab: mappedTab,
+              suggestedLabel: mappedLabel,
+              prefill: mergedPrefill,
             },
           ]);
           setIsTyping(false);
