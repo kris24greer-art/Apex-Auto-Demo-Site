@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Tier2AiConcierge, type QuotePrefillPayload } from "./Tier2AiConcierge";
 import { ArrowRight, Check, ExternalLink, MessageSquare, Star } from 'lucide-react';
 import {
   APEX_PROCESS_STEPS,
@@ -598,6 +599,16 @@ export function Tier2Site({ activeTab, onTabChange, webhookUrl }: Tier2SiteProps
           </a>
         </div>
       </footer>
+      <Tier2AiConcierge
+        activeTab={activeTab}
+        onNavigateTab={onTabChange}
+        onPrefillQuote={(payload: QuotePrefillPayload) => {
+          const quoteEl = document.getElementById("quote") || document.getElementById("consultation");
+          if (quoteEl) {
+            quoteEl.scrollIntoView({ behavior: "smooth" });
+          }
+        }}
+      />
     </div>
   );
 }
